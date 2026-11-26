@@ -12,6 +12,7 @@ class TestAgent : public IAgent
     public:
     AgentObservation observation;
     AgentAction action;
+    AgentAction lastExecutedAction = AgentAction::Wait;
 
     AgentAction getAction(const AgentObservation& observe) override
     {
@@ -121,6 +122,7 @@ TEST_F(GameEngineTest, F006_RoundBasedGameLogic)
 
 TEST_F(GameEngineTest, F007_BothAgentsSeeTheSameAndActOnIt)
 {
+    RecordProperty("requirements", "REQ-F-007");
     TestAgent test_a1;
     TestAgent test_a2;
     engine.setAgents(&test_a1, &test_a2);
@@ -132,10 +134,88 @@ TEST_F(GameEngineTest, F007_BothAgentsSeeTheSameAndActOnIt)
     engine.update();
 
     const auto index = AgentObservation::CENTER_INDEX - 2;
+    const auto index2 = AgentObservation::CENTER_INDEX + 2;
     const auto cell = test_a2.observation.getVisibleCell(index);
+    const auto cell2 = test_a1.observation.getVisibleCell(index2);
 
     ASSERT_EQ(
-        cell, CellState::GroundAgent
+        cell, CellState::Ground
     );
+
+    ASSERT_EQ(cell2, CellState::GroundAgent);
 }
+
+TEST_F(GameEngineTest, F008_AgentActionCollectTestEnable)
+{
+    RecordProperty("requirements", "REQ-F-008");
+    TestAgent test_a1;
+    TestAgent test_a2;
+
+    engine.setAgents(&test_a1, &test_a2);
+
+    setPositions({4,3}, {6,3});
+
+    test_a1.action = AgentAction::MoveRight;
+    test_a2.action = AgentAction::MoveLeft;
+
+    engine.update();
+
+
+    ASSERT_EQ(test_a1.lastExecutedAction, AgentAction::Wait);
+    ASSERT_EQ(test_a2.lastExecutedAction, AgentAction::Wait);
+}
+
+TEST_F(GameEngineTest, F009_ObservationPerRound)
+{
+    RecordProperty("requirements", "REQ-F-009");
+    TestAgent test_a1;
+    TestAgent test_a2;
+    engine.setAgents(&test_a1, &test_a2);
+    build_map();
+    setPositions({4,3}, {10,6});
+    setCell(5, 3, CellState::Wall);
+    setCell(9, 6, CellState::GroundFlag2);
+    test_a1.action = AgentAction::Wait;
+    test_a2.action = AgentAction::Wait;
+
+    for (uint32_t round = 0; round < 2; round++) {
+        engine.update();
+
+        ASSERT_EQ(test_a1.observation.getRound(), round);
+        ASSERT_EQ(test_a2.observation.getRound(), round);
+        ASSERT_EQ(test_a1.observation.getVisibleCell(AgentObservation::CENTER_INDEX + 1), CellState::Wall);
+        ASSERT_EQ(test_a2.observation.getVisibleCell(AgentObservation::CENTER_INDEX - 1), CellState::GroundFlag2);
+    }
+}
+
+TEST_F(GameEngineTest, F010_SightRadius)
+{
+    RecordProperty("requirements", "REQ-F-010");
+    TestAgent test_a1;
+    TestAgent test_a2;
+    engine.setAgents(&test_a1, &test_a2);
+    build_map();
+    const auto radius = AgentObservation::VISION_RADIUS;
+    setPositions({4,4}, {4 + radius + 1,4});
+    test_a1.action = AgentAction::Wait;
+    test_a2.action = AgentAction::Wait;
+
+    engine.update();
+
+    for (uint32_t index = 0; index < AgentObservation::VISIBLE_CELL_COUNT; index++) {
+        const auto expected = index == AgentObservation::CENTER_INDEX
+            ? CellState::GroundAgent : CellState::Ground;
+        ASSERT_EQ(test_a1.observation.getVisibleCell(index), expected);
+        ASSERT_EQ(test_a2.observation.getVisibleCell(index), expected);
+    }
+
+    setPositions({4,4}, {4 + radius,4});
+
+    engine.update();
+
+    ASSERT_EQ(test_a1.observation.getVisibleCell(AgentObservation::CENTER_INDEX + radius), CellState::GroundAgent);
+    ASSERT_EQ(test_a2.observation.getVisibleCell(AgentObservation::CENTER_INDEX - radius), CellState::GroundAgent);
+}
+
+
 

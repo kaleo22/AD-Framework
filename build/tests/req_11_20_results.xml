@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="4" failures="0" disabled="0" errors="0" time="0.026" timestamp="2026-11-27T00:15:45.570" name="AllTests">
+  <testsuite name="GameEngineTest" tests="4" failures="0" disabled="0" skipped="0" errors="0" time="0.016" timestamp="2026-11-27T00:15:45.575">
+    <testcase name="F012_RelativeObjects" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="66" status="run" result="completed" time="0." timestamp="2026-11-27T00:15:45.578" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-012"/>
+      </properties>
+    </testcase>
+    <testcase name="F013_NoOutsideInformation" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="96" status="run" result="completed" time="0." timestamp="2026-11-27T00:15:45.582" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-013"/>
+      </properties>
+    </testcase>
+    <testcase name="F014_Exploration" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="126" status="run" result="completed" time="0." timestamp="2026-11-27T00:15:45.585" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-014"/>
+      </properties>
+    </testcase>
+    <testcase name="F015_ProtectionRadius" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="149" status="run" result="completed" time="0." timestamp="2026-11-27T00:15:45.589" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-015"/>
+      </properties>
+    </testcase>
+  </testsuite>
+</testsuites>

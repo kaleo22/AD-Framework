@@ -9,6 +9,25 @@
 
 This document records weekly development activities, technical decisions, problems, and upcoming tasks.
 
+## Week 48 (23.11. – 27.11.2026)
+
+### Activities
+
+- Translated the CTF requirements into English, revised their wording and corrected the numbering in `REQUIREMENTS.md`.
+- Updated REQ-F-007 to reflect turn order. The engine checks and executes each agent's action before the next agent takes its turn. The second agent therefore sees the result of the first agent's action.
+- Added GoogleTest cases for REQ-F-008 to REQ-F-010 and REQ-F-012 to REQ-F-014. They cover action processing, observations per round, visibility limits, relative object positions and exploration. All tests for these six requirements passed.
+
+### Decisions
+
+- Kept the vision radius at 2 cells and the protection radius at 1 cell for now, as specified in REQ-F-027. The DLL interface currently supports a fixed 5×5 field of view.
+- Deferred testing REQ-F-011 and REQ-F-015 because they require the vision radius and protection radius to be configurable.
+
+### Open Issues / Next Steps
+
+- Clarify whether the radii in REQ-F-027 are fixed values or configurable defaults, then update the requirements and tests accordingly.
+
+---
+
 ## Week 47 (16.11. – 20.11.2026)
 
 ### Activities

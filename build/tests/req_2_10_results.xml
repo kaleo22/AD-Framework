@@ -1,26 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites tests="5" failures="1" disabled="0" errors="0" time="0.111" timestamp="2026-11-19T21:43:33.349" name="AllTests">
-  <testsuite name="GameEngineTest" tests="5" failures="1" disabled="0" skipped="0" errors="0" time="0.104" timestamp="2026-11-19T21:43:33.354">
-    <testcase name="F003_F004_F005AgentLoadingAndUnloadingWhileRuntime" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="78" status="run" result="completed" time="0.02" timestamp="2026-11-19T21:43:33.357" classname="GameEngineTest">
+<testsuites tests="7" failures="0" disabled="0" errors="0" time="0.124" timestamp="2026-11-27T00:14:48.437" name="AllTests">
+  <testsuite name="GameEngineTest" tests="7" failures="0" disabled="0" skipped="0" errors="0" time="0.118" timestamp="2026-11-27T00:14:48.441">
+    <testcase name="F003_F004_F005AgentLoadingAndUnloadingWhileRuntime" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="79" status="run" result="completed" time="0.023" timestamp="2026-11-27T00:14:48.443" classname="GameEngineTest">
       <properties>
         <property name="requirements" value="REQ-F-003, REQ-F004, REQ-F-005"/>
       </properties>
     </testcase>
-    <testcase name="UnloadingSecondAgentWaitsForPlayers" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="105" status="run" result="completed" time="0.012" timestamp="2026-11-19T21:43:33.383" classname="GameEngineTest" />
-    <testcase name="F002" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="114" status="run" result="completed" time="0.01" timestamp="2026-11-19T21:43:33.400" classname="GameEngineTest" />
-    <testcase name="F006_RoundBasedGameLogic" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="120" status="run" result="completed" time="0.02" timestamp="2026-11-19T21:43:33.413" classname="GameEngineTest">
+    <testcase name="F002" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="106" status="run" result="completed" time="0.009" timestamp="2026-11-27T00:14:48.472" classname="GameEngineTest" />
+    <testcase name="F006_RoundBasedGameLogic" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="112" status="run" result="completed" time="0.019" timestamp="2026-11-27T00:14:48.484" classname="GameEngineTest">
       <properties>
         <property name="requirements" value="REQ-F-006"/>
       </properties>
     </testcase>
-    <testcase name="F007_BothAgentsSeeTheSameAndActOnIt" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="131" status="run" result="completed" time="0.017" timestamp="2026-11-19T21:43:33.438" classname="GameEngineTest">
-      <failure message="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp:146&#x0A;Expected equality of these values:&#x0A;  cell&#x0A;    Which is: 1-byte object &lt;00&gt;&#x0A;  CellState::GroundAgent&#x0A;    Which is: 1-byte object &lt;06&gt;&#x0A;" type=""><![CDATA[C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp:146
-Expected equality of these values:
-  cell
-    Which is: 1-byte object <00>
-  CellState::GroundAgent
-    Which is: 1-byte object <06>
-]]></failure>
+    <testcase name="F007_BothAgentsSeeTheSameAndActOnIt" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="123" status="run" result="completed" time="0.008" timestamp="2026-11-27T00:14:48.508" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-007"/>
+      </properties>
+    </testcase>
+    <testcase name="F008_AgentActionCollectTestEnable" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="148" status="run" result="completed" time="0.009" timestamp="2026-11-27T00:14:48.521" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-008"/>
+      </properties>
+    </testcase>
+    <testcase name="F009_ObservationPerRound" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="168" status="run" result="completed" time="0.01" timestamp="2026-11-27T00:14:48.534" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-009"/>
+      </properties>
+    </testcase>
+    <testcase name="F010_SightRadius" file="C:/Users/leona/projects/AD-Framework/tests/REQ-2-10.cpp" line="191" status="run" result="completed" time="0.01" timestamp="2026-11-27T00:14:48.547" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-010"/>
+      </properties>
     </testcase>
   </testsuite>
 </testsuites>
