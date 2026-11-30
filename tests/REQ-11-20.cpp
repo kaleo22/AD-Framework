@@ -174,3 +174,33 @@ TEST_F(GameEngineTest, F015_ProtectionRadius)
     ASSERT_EQ(engine.getState().player1, (Position{4,3}));
     ASSERT_EQ(agent1.lastExecutedAction, AgentAction::MoveRight);
 }
+
+TEST_F(GameEngineTest, F_016_RejectMoveIntoProtectionRadius)
+{
+    RecordProperty("reuirements", "REQ-F-016");
+    setPositions({4,3}, {6,3});
+    agent1.action = AgentAction::MoveRight;
+    agent2.action = AgentAction::MoveLeft;
+    engine.update();
+
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::Wait);
+    ASSERT_EQ(agent2.lastExecutedAction, AgentAction::Wait);
+
+}
+
+TEST_F(GameEngineTest, F_017_ImpossibleMove)
+{
+    RecordProperty("requirements", "REQ-F-017");
+    SetUp();
+    engine.update();
+    setPositions({1,1}, {10,10});
+    agent1.action = AgentAction::MoveLeft;
+    agent2.action = AgentAction::MoveRight;
+    const auto center = AgentObservation::CENTER_INDEX;
+    EXPECT_EQ(agent1.observation.getVisibleCell(center - 2), CellState::Wall);
+    ASSERT_EQ(engine.getState().player1, (Position{1,1}));
+    engine.update();
+    EXPECT_EQ(agent1.observation.getVisibleCell(center - 2), CellState::Wall);
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::Wait);
+}
+
