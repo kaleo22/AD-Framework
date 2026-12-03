@@ -32,6 +32,8 @@ public:
 
     AgentObservation getAgent1Observation() const;
 
+    bool setFlagTarget(FlagId flag, Position target_);
+
 private:
 
     friend class GameEngineTest;
@@ -83,6 +85,9 @@ private:
 private:
     static constexpr Position BASE_1{2, 2};
     static constexpr Position BASE_2{13, 7};
+
+    Position flag1Target_ = BASE_1;
+    Position flag2Target_ = BASE_2;
 
     Map map_;
 

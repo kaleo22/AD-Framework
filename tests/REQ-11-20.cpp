@@ -250,10 +250,71 @@ TEST_F(GameEngineTest, F_020_FlagAsDistinctObjects_F_021_EngineManagesFlags)
     engine.update();
     agent1.action = AgentAction::MoveRight;
     agent1.action = AgentAction::MoveLeft;
-    const auto obs1 = engine.getAgent1Observation();
     ASSERT_EQ(getCell(1,1), CellState::GroundFlag1);
     ASSERT_EQ(getCell(3,3), CellState::GroundFlag2);
 }
 
-TEST_F(GameEngineTest, F_021)
+TEST_F(GameEngineTest, F_022_AgentOnlySeesFlagWhenWithinRange)
+{
+    RecordProperty("requirements", "REQ-F-020, REQ-F-021");
+    SetUp();
+    build_map();
+    setPositions({1,1}, {1,3});
+    setCell(4,2, CellState::GroundFlag1);
+    bool is_Flag;
+    const auto observation = engine.getAgent1Observation();
+    for (int i = 0; i < 25; i++)
+    {
+        if (observation.getVisibleCell(i) != CellState::GroundFlag1)
+        {
+            is_Flag = false;
+        }
+        else
+        {
+            is_Flag = true;
+        }
+        ASSERT_FALSE(is_Flag);
+    }
+    //ASSERT_EQ(observation.getVisibleCell(AgentObservation::CENTER_INDEX + 7), CellState::Ground);
+    agent1.action = AgentAction::MoveRight;
+    agent2.action = AgentAction::Wait;
+    engine.update();
+    const auto observation2 = engine.getAgent1Observation();
+    ASSERT_EQ(observation2.getVisibleCell(AgentObservation::CENTER_INDEX + 7), CellState::GroundFlag1);
+
+}
+
+TEST_F(GameEngineTest, F_023_024_DefineTargetPositionAndRegisterInteractionsWithTheFlag)
+{
+    RecordProperty("requirements", "REQ-F-023, REQ-F-24");
+    SetUp();
+    build_map();
+    setPositions({1,1}, {3,3});
+    setCell(1,2, CellState::GroundFlag2);
+    setCell(3,2, CellState::GroundFlag1);
+    setCell(1,3, CellState::Base);
+    ASSERT_TRUE(engine.setFlagTarget(FlagId::Team2, Position{1,3}));
+    ASSERT_FALSE(engine.getState().flag2Delivered);
+    engine.update();
+    agent1.action =  AgentAction::MoveDown;
+    agent2.action = AgentAction::MoveUp;
+    engine.update();
+    agent1.action = AgentAction::TakeFlag;
+    agent2.action = AgentAction::TakeFlag;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::TakeFlag);
+    ASSERT_EQ(agent2.lastExecutedAction, AgentAction::TakeFlag);
+    agent1.action = AgentAction::MoveDown;
+    agent2.action = AgentAction::MoveRight;
+    engine.update();
+    ASSERT_EQ(engine.getState().player1CarriedFlag, FlagId::Team2);
+    agent1.action = AgentAction::DropFlag;
+    agent2.action = AgentAction::Wait;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::DropFlag);
+    ASSERT_TRUE(engine.getState().flag2Delivered);
+    ASSERT_EQ(engine.getGameState(), GameStates::Finished);
+
+
+}
 

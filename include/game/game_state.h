@@ -118,6 +118,9 @@ struct GameState
 
     Position player1{2, 2};
     Position player2{13, 7};
+
+    bool flag1Delivered = false;
+    bool flag2Delivered = false;
 };
 
 enum class GameStates

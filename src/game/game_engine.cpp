@@ -1,5 +1,5 @@
 #include "game/game_engine.h"
-
+#include <iostream>
 namespace
 {
 uint32_t flagToApi(FlagId flag, FlagId ownFlag)
@@ -115,16 +115,34 @@ bool GameEngine::tryDropFlag(GameAgent& agent)
     const CellInfo& cell = describeCell(map_.getCell(position.x, position.y));
     if (cell.groundFlag != FlagId::None)
         return false;
-
+    const FlagId flag = agent.getCarriedFlag();
     const CellState dropped = makeCellState(cell.surface, agent.getCarriedFlag());
     if (dropped == CellState::Unknown)
         return false;
 
     map_.setCell(position.x, position.y, dropped);
+    if (flag == FlagId::Team1 && position == flag1Target_)
+        state.flag1Delivered = true;
+    if (flag == FlagId::Team2 && position == flag2Target_)
+        state.flag2Delivered = true;
     agent.setCarriedFlag(FlagId::None);
     return true;
 }
 
+bool GameEngine::setFlagTarget(FlagId flag, Position target)
+{
+    if (flag != FlagId::Team1 && flag != FlagId::Team2)
+        return false;
+    const CellInfo& cell = describeCell(map_.getCell(target.x, target.y));
+
+    if (cell.surface != CellState::Base)
+        return false;
+    if (flag == FlagId::Team1)
+        flag1Target_ = target;
+    else
+        flag2Target_ = target;
+    return true;
+}
 
 bool GameEngine::isOccupied(Position position) const
 {
@@ -136,8 +154,8 @@ AgentObservation GameEngine::buildObservation(const GameAgent& agent) const
 {
     const bool isPlayer1 = agent.getId() == agent1_.getId();
     const FlagId ownFlag = isPlayer1 ? FlagId::Team1 : FlagId::Team2;
-    const Position ownBase = isPlayer1 ? BASE_1 : BASE_2;
-    const Position enemyBase = isPlayer1 ? BASE_2 : BASE_1;
+    const Position ownBase = isPlayer1 ? flag2Target_ : flag1Target_;
+    const Position enemyBase = isPlayer1 ? flag1Target_ : flag2Target_;
     const GameAgent& enemy = isPlayer1 ? agent2_ : agent1_;
     const Position agentPosition = agent.getPosition();
     const Position enemyPosition = enemy.getPosition();
@@ -414,6 +432,14 @@ void GameEngine::setState(GameStates newState)
 
 void GameEngine::checkGameFinished()
 {
+    if(state.flag1Delivered || state.flag2Delivered)
+    {
+        state_ = GameStates::Finished;
+        if (state.flag1Delivered == true)
+            std::cout << "Game Finished!! Player 2 has won! Congrats!" << std::endl;
+        if (state.flag2Delivered == true)
+            std::cout << "Game Finished!! Player 1 has won! Congrats!" << std::endl;
+    }
 }
 
 void GameEngine::shutdown()

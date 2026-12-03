@@ -1,44 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites tests="8" failures="0" disabled="0" errors="0" time="0.027" timestamp="2026-12-03T15:06:32.999" name="AllTests">
-  <testsuite name="GameEngineTest" tests="8" failures="0" disabled="0" skipped="0" errors="0" time="0.021" timestamp="2026-12-03T15:06:33.002">
-    <testcase name="F012_RelativeObjects" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="71" status="run" result="completed" time="0." timestamp="2026-12-03T15:06:33.002" classname="GameEngineTest">
+<testsuites tests="10" failures="0" disabled="0" errors="0" time="0.097" timestamp="2026-12-03T21:56:01.955" name="AllTests">
+  <testsuite name="GameEngineTest" tests="10" failures="0" disabled="0" skipped="0" errors="0" time="0.091" timestamp="2026-12-03T21:56:01.959">
+    <testcase name="F012_RelativeObjects" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="71" status="run" result="completed" time="0." timestamp="2026-12-03T21:56:01.961" classname="GameEngineTest">
       <properties>
         <property name="requirements" value="REQ-F-012"/>
       </properties>
     </testcase>
-    <testcase name="F013_NoOutsideInformation" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="101" status="run" result="completed" time="0." timestamp="2026-12-03T15:06:33.004" classname="GameEngineTest">
+    <testcase name="F013_NoOutsideInformation" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="101" status="run" result="completed" time="0." timestamp="2026-12-03T21:56:01.963" classname="GameEngineTest">
       <properties>
         <property name="requirements" value="REQ-F-013"/>
       </properties>
     </testcase>
-    <testcase name="F014_Exploration" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="131" status="run" result="completed" time="0." timestamp="2026-12-03T15:06:33.007" classname="GameEngineTest">
+    <testcase name="F014_Exploration" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="131" status="run" result="completed" time="0." timestamp="2026-12-03T21:56:01.982" classname="GameEngineTest">
       <properties>
         <property name="requirements" value="REQ-F-014"/>
       </properties>
     </testcase>
-    <testcase name="F015_ProtectionRadius" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="154" status="run" result="completed" time="0." timestamp="2026-12-03T15:06:33.010" classname="GameEngineTest">
+    <testcase name="F015_ProtectionRadius" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="154" status="run" result="completed" time="0." timestamp="2026-12-03T21:56:01.987" classname="GameEngineTest">
       <properties>
         <property name="requirements" value="REQ-F-015"/>
       </properties>
     </testcase>
-    <testcase name="F_016_RejectMoveIntoProtectionRadius" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="183" status="run" result="completed" time="0." timestamp="2026-12-03T15:06:33.013" classname="GameEngineTest">
+    <testcase name="F_016_RejectMoveIntoProtectionRadius" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="183" status="run" result="completed" time="0." timestamp="2026-12-03T21:56:01.991" classname="GameEngineTest">
       <properties>
         <property name="reuirements" value="REQ-F-016"/>
       </properties>
     </testcase>
-    <testcase name="F_017_F_019_ImpossibleMove" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="196" status="run" result="completed" time="0." timestamp="2026-12-03T15:06:33.016" classname="GameEngineTest">
+    <testcase name="F_017_F_019_ImpossibleMove" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="196" status="run" result="completed" time="0." timestamp="2026-12-03T21:56:02.007" classname="GameEngineTest">
       <properties>
         <property name="requirements" value="REQ-F-017"/>
       </properties>
     </testcase>
-    <testcase name="F_018_DontChangePositionAfterInvalidMove" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="213" status="run" result="completed" time="0." timestamp="2026-12-03T15:06:33.019" classname="GameEngineTest">
+    <testcase name="F_018_DontChangePositionAfterInvalidMove" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="213" status="run" result="completed" time="0." timestamp="2026-12-03T21:56:02.014" classname="GameEngineTest">
       <properties>
         <property name="requirements" value="REQ-F-018"/>
       </properties>
     </testcase>
-    <testcase name="F_020_FlagAsDistinctObjects" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="226" status="run" result="completed" time="0." timestamp="2026-12-03T15:06:33.022" classname="GameEngineTest">
+    <testcase name="F_020_FlagAsDistinctObjects_F_021_EngineManagesFlags" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="226" status="run" result="completed" time="0." timestamp="2026-12-03T21:56:02.020" classname="GameEngineTest">
       <properties>
-        <property name="requirements" value="REQ-F-020"/>
+        <property name="requirements" value="REQ-F-020, REQ-F-021"/>
+      </properties>
+    </testcase>
+    <testcase name="F_022_AgentOnlySeesFlagWhenWithinRange" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="257" status="run" result="completed" time="0." timestamp="2026-12-03T21:56:02.041" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-020, REQ-F-021"/>
+      </properties>
+    </testcase>
+    <testcase name="F_023_024_DefineTargetPositionAndRegisterInteractionsWithTheFlag" file="C:/Users/leona/projects/AD-Framework/tests/REQ-11-20.cpp" line="287" status="run" result="completed" time="0." timestamp="2026-12-03T21:56:02.047" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-023, REQ-F-24"/>
       </properties>
     </testcase>
   </testsuite>
