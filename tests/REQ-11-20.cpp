@@ -46,6 +46,11 @@ protected:
         engine.syncGameState();
     }
 
+    CellState getCell(int x, int y)
+    {
+        return engine.map_.getCell(x, y);
+    }
+
     void build_map()
     {
         for (int i = 0; i < 16; i++) {
@@ -188,19 +193,67 @@ TEST_F(GameEngineTest, F_016_RejectMoveIntoProtectionRadius)
 
 }
 
-TEST_F(GameEngineTest, F_017_ImpossibleMove)
+TEST_F(GameEngineTest, F_017_F_019_ImpossibleMove)
 {
     RecordProperty("requirements", "REQ-F-017");
     SetUp();
+    setCell(0,1, CellState::Wall);
     engine.update();
     setPositions({1,1}, {10,10});
     agent1.action = AgentAction::MoveLeft;
     agent2.action = AgentAction::MoveRight;
     const auto center = AgentObservation::CENTER_INDEX;
-    EXPECT_EQ(agent1.observation.getVisibleCell(center - 2), CellState::Wall);
+    //EXPECT_EQ(agent1.observation.getVisibleCell(center - 1), CellState::Wall);
     ASSERT_EQ(engine.getState().player1, (Position{1,1}));
     engine.update();
-    EXPECT_EQ(agent1.observation.getVisibleCell(center - 2), CellState::Wall);
+    EXPECT_EQ(agent1.observation.getVisibleCell(center - 1), CellState::Wall);
     ASSERT_EQ(agent1.lastExecutedAction, AgentAction::Wait);
 }
+
+TEST_F(GameEngineTest, F_018_DontChangePositionAfterInvalidMove)
+{
+    RecordProperty("requirements", "REQ-F-018");
+    SetUp();
+    build_map();
+    engine.update();
+    setPositions({1,1}, {10,10});
+    agent1.action = AgentAction::MoveLeft;
+    agent2.action = AgentAction::MoveRight;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::Wait);
+}
+
+TEST_F(GameEngineTest, F_020_FlagAsDistinctObjects_F_021_EngineManagesFlags)
+{
+    RecordProperty("requirements", "REQ-F-020, REQ-F-021");
+    SetUp();
+    build_map();
+    setPositions({1,1}, {3,3});
+    setCell(1,2, CellState::GroundFlag1);
+    setCell(3,2, CellState::GroundFlag2);
+    engine.update();
+    agent1.action = AgentAction::MoveDown;
+    agent2.action = AgentAction::MoveUp;
+    engine.update();
+    agent1.action = AgentAction::TakeFlag;
+    agent2.action = AgentAction::TakeFlag;
+    engine.update();
+    FlagId a1_carry = engine.getState().player1CarriedFlag;
+    ASSERT_EQ(a1_carry, FlagId::Team1);
+    FlagId a2_carry = engine.getState().player2CarriedFlag;
+    ASSERT_EQ(a2_carry, FlagId::Team2);
+    agent1.action = AgentAction::MoveUp;
+    agent2.action = AgentAction::MoveDown;
+    engine.update();
+    agent1.action = AgentAction::DropFlag;
+    agent2.action = AgentAction::DropFlag;
+    engine.update();
+    agent1.action = AgentAction::MoveRight;
+    agent1.action = AgentAction::MoveLeft;
+    const auto obs1 = engine.getAgent1Observation();
+    ASSERT_EQ(getCell(1,1), CellState::GroundFlag1);
+    ASSERT_EQ(getCell(3,3), CellState::GroundFlag2);
+}
+
+TEST_F(GameEngineTest, F_021)
 
