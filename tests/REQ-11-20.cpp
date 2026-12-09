@@ -318,3 +318,48 @@ TEST_F(GameEngineTest, F_023_024_DefineTargetPositionAndRegisterInteractionsWith
 
 }
 
+TEST_F(GameEngineTest, F_025_DiscreteMoves)
+{
+    RecordProperty("requirements", "REQ-F-025");
+    SetUp();
+    build_map();
+    setPositions({1,1}, {5,5});
+    setCell(1,2, CellState::GroundFlag2);
+    setCell(5,4, CellState::GroundFlag1);
+    setCell(1,3, CellState::Base);
+    ASSERT_TRUE(engine.setFlagTarget(FlagId::Team2, Position{1,3}));
+    ASSERT_FALSE(engine.getState().flag2Delivered);
+    engine.update();
+    agent1.action =  AgentAction::MoveDown;
+    agent2.action = AgentAction::MoveUp;
+    engine.update();
+    agent1.action = AgentAction::TakeFlag;
+    agent2.action = AgentAction::TakeFlag;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::TakeFlag);
+    ASSERT_EQ(agent2.lastExecutedAction, AgentAction::TakeFlag);
+    agent1.action = AgentAction::MoveRight;
+    agent2.action = AgentAction::MoveLeft;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::MoveRight);
+    ASSERT_EQ(agent2.lastExecutedAction, AgentAction::MoveLeft);
+    ASSERT_EQ(engine.getState().player1CarriedFlag, FlagId::Team2);
+    agent1.action = AgentAction::MoveDownLeft;
+    agent2.action = AgentAction::MoveDownRight;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::MoveDownLeft);
+    ASSERT_EQ(agent2.lastExecutedAction, AgentAction::MoveDownRight);
+    agent1.action = AgentAction::MoveUpRight;
+    agent2.action = AgentAction::MoveUpLeft;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::MoveUpRight);
+    ASSERT_EQ(agent2.lastExecutedAction, AgentAction::MoveUpLeft);
+    agent1.action = AgentAction::DropFlag;
+    agent2.action = AgentAction::Wait;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::DropFlag);
+    ASSERT_EQ(agent2.lastExecutedAction, AgentAction::Wait);
+
+
+}
+
