@@ -51,6 +51,42 @@ protected:
         return engine.map_.getCell(x, y);
     }
 
+    void assertObservationMatchesMap(
+        const AgentObservation& observation,
+        Position agentPosition,
+        FlagId carriedFlag,
+        Position enemyPosition,
+        FlagId enemyCarriedFlag)
+    {
+        ASSERT_EQ(observation.getVisibleCell(AgentObservation::CENTER_INDEX),
+                  withAgent(getCell(agentPosition.x, agentPosition.y), carriedFlag));
+
+        uint32_t index = 0;
+        for (int dy = -AgentObservation::VISION_RADIUS;
+             dy <= AgentObservation::VISION_RADIUS;
+             ++dy)
+        {
+            for (int dx = -AgentObservation::VISION_RADIUS;
+                 dx <= AgentObservation::VISION_RADIUS;
+                 ++dx, ++index)
+            {
+                const Position position{
+                    agentPosition.x + dx,
+                    agentPosition.y + dy
+                };
+                CellState expected = getCell(position.x, position.y);
+
+                if (position == agentPosition)
+                    expected = withAgent(expected, carriedFlag);
+                else if (position == enemyPosition)
+                    expected = withAgent(expected, enemyCarriedFlag);
+
+                EXPECT_EQ(observation.getVisibleCell(index), expected)
+                    << "Unexpected cell at vision index " << index;
+            }
+        }
+    }
+
     void build_map()
     {
         for (int i = 0; i < 16; i++) {
@@ -363,3 +399,46 @@ TEST_F(GameEngineTest, F_025_DiscreteMoves)
 
 }
 
+TEST_F(GameEngineTest, F_027_ProtectionRadiusAndSight)
+{
+    RecordProperty("requirements", "REQ-F-027");
+    ASSERT_EQ(AgentObservation::VISION_RADIUS, 2);
+
+    struct MoveCase
+    {
+        Position position2;
+        AgentAction action1;
+        AgentAction action2;
+    };
+    const MoveCase cases[]{
+        {{6,2}, AgentAction::MoveUp, AgentAction::MoveDown},
+        {{8,2}, AgentAction::MoveUpRight, AgentAction::MoveDownLeft},
+        {{8,4}, AgentAction::MoveRight, AgentAction::MoveLeft},
+        {{8,6}, AgentAction::MoveDownRight, AgentAction::MoveUpLeft},
+        {{6,6}, AgentAction::MoveDown, AgentAction::MoveUp},
+        {{4,6}, AgentAction::MoveDownLeft, AgentAction::MoveUpRight},
+        {{4,4}, AgentAction::MoveLeft, AgentAction::MoveRight},
+        {{4,2}, AgentAction::MoveUpLeft, AgentAction::MoveDownRight}
+    };
+    const Position position1{6,4};
+
+    for (const MoveCase& testCase : cases)
+    {
+        SCOPED_TRACE(::testing::Message()
+                     << "agent2=(" << testCase.position2.x << "," << testCase.position2.y << ")");
+        setPositions(position1, testCase.position2);
+        agent1.action = testCase.action1;
+        agent2.action = testCase.action2;
+        engine.update();
+
+        EXPECT_EQ(agent1.lastExecutedAction, AgentAction::Wait);
+        EXPECT_EQ(agent2.lastExecutedAction, AgentAction::Wait);
+        EXPECT_EQ(engine.getState().player1, position1);
+        EXPECT_EQ(engine.getState().player2, testCase.position2);
+
+        assertObservationMatchesMap(agent1.observation, position1, FlagId::None,
+                                    testCase.position2, FlagId::None);
+        assertObservationMatchesMap(agent2.observation, testCase.position2, FlagId::None,
+                                    position1, FlagId::None);
+    }
+}
