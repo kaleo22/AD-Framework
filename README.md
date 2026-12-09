@@ -9,6 +9,30 @@
 
 This document records weekly development activities, technical decisions, problems, and upcoming tasks.
 
+## Week 49 (30.11. – 04.12.2026)
+
+### Activities
+
+- Added six GoogleTest cases for REQ-F-016 to REQ-F-024. They cover blocked moves, flag pickup and placement, visibility, and delivery. All 10 cases in the updated suite passed in the Windows test run on 3 December.
+- Tested the edge of the 5×5 field of view. A flag three cells to the right of the agent was initially hidden. After the agent moved one cell toward it, the flag appeared in the outermost column.
+- Added `setFlagTarget(flag, {x, y})` to assign a delivery target to each flag. The coordinates must point to a base cell. Each agent's observation uses these assignments to distinguish its own target from the opponent's.
+- Implemented the end-of-game check. In the delivery test, Player 1 picks up Team 2's flag, carries it to the assigned base at `(1, 3)` and drops it. The engine sets `flag2Delivered` and switches to `Finished` at the end of the round.
+
+### Decisions
+
+- As agreed last week, the vision radius stays fixed at 2 cells, giving each agent a 5×5 view. The protection radius stays fixed at 1 cell.
+
+### Resolved Issues
+
+- Fixed the failing wall test for REQ-F-017. The wall at `(0, 1)` is one cell left of the agent at `(1, 1)`. The test now checks `center - 1` after the engine update and confirms that the blocked move results in `Wait`.
+
+### Open Issues / Next Steps
+
+- Write and run the remaining requirement tests, which cover simpler cases.
+- Build the first working version of the asymmetric maze generator by next week's update.
+
+---
+
 ## Week 48 (23.11. – 27.11.2026)
 
 ### Activities
