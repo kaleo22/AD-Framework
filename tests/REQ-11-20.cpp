@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
+#include <iostream>
 #include "game/game_engine.h"
+#include "renderer/sfml_renderer.h"
 
 class TestAgent : public IAgent
 {
@@ -441,4 +443,156 @@ TEST_F(GameEngineTest, F_027_ProtectionRadiusAndSight)
         assertObservationMatchesMap(agent2.observation, testCase.position2, FlagId::None,
                                     position1, FlagId::None);
     }
+}
+
+
+TEST_F(GameEngineTest, DISABLED_F_028_F_029_GraphicalStateAndPixelArt)
+{
+    RecordProperty("requirements", "REQ-F-028, REQ-F-029");
+    RecordProperty("verification", "SFML scenario with state assertions; manual pixel-art inspection");
+
+    const Position base1{4,5};
+    const Position base2{11,5};
+    const Position flag2Position{4,4};
+    const Position flag1Position{11,4};
+    setCell(base1.x, base1.y, CellState::Base);
+    setCell(base2.x, base2.y, CellState::Base);
+    setCell(flag2Position.x, flag2Position.y, CellState::GroundFlag2);
+    setCell(flag1Position.x, flag1Position.y, CellState::GroundFlag1);
+    setPositions(base1, base2);
+    ASSERT_TRUE(engine.setFlagTarget(FlagId::Team2, base1));
+    ASSERT_TRUE(engine.setFlagTarget(FlagId::Team1, base2));
+
+    SFMLRenderer renderer;
+    ASSERT_TRUE(renderer.initialize());
+
+    const auto showState = [&](sf::Time duration)
+    {
+        sf::Clock clock;
+        do
+        {
+            renderer.processEvents();
+            if (!renderer.isOpen())
+                return false;
+            renderer.render(engine.getState(), engine.getMap());
+            renderer.renderAgentView(engine.getAgent1Observation());
+        } while (clock.getElapsedTime() < duration);
+        return true;
+    };
+
+    std::cout << "\nF028/F029 visual inspection: check both agents, bases and flags,\n"
+              << "movement, carried/dropped flags and the current Agent 1 view.\n"
+              << "Pixel-art style must be assessed manually; a passing test only\n"
+              << "confirms the scenario completed with the expected game states.\n";
+    ASSERT_TRUE(showState(sf::seconds(1.0f))) << "Visual inspection closed early";
+
+    struct Step
+    {
+        const char* description;
+        AgentAction action1;
+        AgentAction action2;
+        Position position1;
+        Position position2;
+    };
+
+    const auto runStep = [&](const Step& step, FlagId carried1, FlagId carried2)
+    {
+        SCOPED_TRACE(step.description);
+        ASSERT_EQ(engine.getGameState(), GameStates::Running);
+        std::cout << "  " << step.description << std::endl;
+        agent1.action = step.action1;
+        agent2.action = step.action2;
+        engine.update();
+
+        ASSERT_EQ(agent1.lastExecutedAction, step.action1);
+        ASSERT_EQ(agent2.lastExecutedAction, step.action2);
+        ASSERT_EQ(engine.getState().player1, step.position1);
+        ASSERT_EQ(engine.getState().player2, step.position2);
+        ASSERT_EQ(engine.getState().player1CarriedFlag, carried1);
+        ASSERT_EQ(engine.getState().player2CarriedFlag, carried2);
+        ASSERT_TRUE(showState(sf::milliseconds(600))) << "Visual inspection closed early";
+    };
+
+    ASSERT_NO_FATAL_FAILURE(runStep(
+        {"Wait on both bases", AgentAction::Wait, AgentAction::Wait, base1, base2},
+        FlagId::None, FlagId::None));
+
+    const Step moves[]{
+        {"Up / Up", AgentAction::MoveUp, AgentAction::MoveUp, {0,-1}, {0,-1}},
+        {"Up-left / Up-right", AgentAction::MoveUpLeft, AgentAction::MoveUpRight, {-1,-2}, {1,-2}},
+        {"Left / Right", AgentAction::MoveLeft, AgentAction::MoveRight, {-2,-2}, {2,-2}},
+        {"Down-left / Down-right", AgentAction::MoveDownLeft, AgentAction::MoveDownRight, {-3,-1}, {3,-1}},
+        {"Down / Down", AgentAction::MoveDown, AgentAction::MoveDown, {-3,0}, {3,0}},
+        {"Down-right / Down-left", AgentAction::MoveDownRight, AgentAction::MoveDownLeft, {-2,1}, {2,1}},
+        {"Right / Left", AgentAction::MoveRight, AgentAction::MoveLeft, {-1,1}, {1,1}},
+        {"Up-right / Up-left", AgentAction::MoveUpRight, AgentAction::MoveUpLeft, {0,0}, {0,0}}
+    };
+
+    for (bool carrying : {false, true})
+    {
+        const Position start1 = engine.getState().player1;
+        const Position start2 = engine.getState().player2;
+        const FlagId carried1 = carrying ? FlagId::Team2 : FlagId::None;
+        const FlagId carried2 = carrying ? FlagId::Team1 : FlagId::None;
+        SCOPED_TRACE(carrying ? "With flags" : "Without flags");
+
+        for (const Step& move : moves)
+        {
+            const Step step{
+                move.description, move.action1, move.action2,
+                {start1.x + move.position1.x, start1.y + move.position1.y},
+                {start2.x + move.position2.x, start2.y + move.position2.y}
+            };
+            ASSERT_NO_FATAL_FAILURE(runStep(step, carried1, carried2));
+            ASSERT_EQ(engine.getGameState(), GameStates::Running);
+            ASSERT_EQ(getCell(base1.x, base1.y), CellState::Base);
+            ASSERT_EQ(getCell(base2.x, base2.y), CellState::Base);
+            ASSERT_EQ(getCell(flag2Position.x, flag2Position.y),
+                      carrying ? CellState::Ground : CellState::GroundFlag2);
+            ASSERT_EQ(getCell(flag1Position.x, flag1Position.y),
+                      carrying ? CellState::Ground : CellState::GroundFlag1);
+        }
+
+        if (!carrying)
+        {
+            ASSERT_NO_FATAL_FAILURE(runStep(
+                {"Move onto flags", AgentAction::MoveUp, AgentAction::MoveUp,
+                 flag2Position, flag1Position}, FlagId::None, FlagId::None));
+            ASSERT_NO_FATAL_FAILURE(runStep(
+                {"Take flags", AgentAction::TakeFlag, AgentAction::TakeFlag,
+                 flag2Position, flag1Position}, FlagId::Team2, FlagId::Team1));
+            ASSERT_EQ(getCell(flag2Position.x, flag2Position.y), CellState::Ground);
+            ASSERT_EQ(getCell(flag1Position.x, flag1Position.y), CellState::Ground);
+        }
+    }
+
+    ASSERT_NO_FATAL_FAILURE(runStep(
+        {"Drop flags on ground", AgentAction::DropFlag, AgentAction::DropFlag,
+         flag2Position, flag1Position}, FlagId::None, FlagId::None));
+    ASSERT_EQ(getCell(flag2Position.x, flag2Position.y), CellState::GroundFlag2);
+    ASSERT_EQ(getCell(flag1Position.x, flag1Position.y), CellState::GroundFlag1);
+    ASSERT_FALSE(engine.getState().flag1Delivered);
+    ASSERT_FALSE(engine.getState().flag2Delivered);
+
+    ASSERT_NO_FATAL_FAILURE(runStep(
+        {"Leave dropped flags visible", AgentAction::MoveDown, AgentAction::MoveDown,
+         base1, base2}, FlagId::None, FlagId::None));
+    ASSERT_NO_FATAL_FAILURE(runStep(
+        {"Return to flags", AgentAction::MoveUp, AgentAction::MoveUp,
+         flag2Position, flag1Position}, FlagId::None, FlagId::None));
+    ASSERT_NO_FATAL_FAILURE(runStep(
+        {"Take flags again", AgentAction::TakeFlag, AgentAction::TakeFlag,
+         flag2Position, flag1Position}, FlagId::Team2, FlagId::Team1));
+    ASSERT_NO_FATAL_FAILURE(runStep(
+        {"Carry flags onto bases", AgentAction::MoveDown, AgentAction::MoveDown,
+         base1, base2}, FlagId::Team2, FlagId::Team1));
+    ASSERT_NO_FATAL_FAILURE(runStep(
+        {"Deliver flags on bases", AgentAction::DropFlag, AgentAction::DropFlag,
+         base1, base2}, FlagId::None, FlagId::None));
+    ASSERT_EQ(getCell(base1.x, base1.y), CellState::BaseFlag2);
+    ASSERT_EQ(getCell(base2.x, base2.y), CellState::BaseFlag1);
+    ASSERT_TRUE(engine.getState().flag1Delivered);
+    ASSERT_TRUE(engine.getState().flag2Delivered);
+    ASSERT_EQ(engine.getGameState(), GameStates::Finished);
+    ASSERT_TRUE(showState(sf::seconds(2.0f))) << "Visual inspection closed early";
 }

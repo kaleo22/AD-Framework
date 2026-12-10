@@ -13,9 +13,11 @@ g++ -std=c++17 -Wall -Wextra -DGTEST_HAS_PTHREAD=0 ^
     "%ROOT%\tests\REQ-11-20.cpp" ^
     "%ROOT%\src\game\game_engine.cpp" ^
     "%ROOT%\src\framework\loaded_plugin.cpp" ^
+    "%ROOT%\src\renderer\sfml_renderer.cpp" ^
     -o "%TEST_BUILD%\req_11_20_tests.exe" ^
     -lgtest_main -lgtest ^
-    -lboost_filesystem-mt
+    -lboost_filesystem-mt ^
+    -lsfml-graphics -lsfml-window -lsfml-system
 
 if errorlevel 1 exit /b 1
 

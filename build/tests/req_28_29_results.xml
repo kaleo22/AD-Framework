@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="1" failures="0" disabled="1" errors="0" time="19.57" timestamp="2026-12-10T20:57:34.715" name="AllTests">
+  <testsuite name="GameEngineTest" tests="1" failures="0" disabled="1" skipped="0" errors="0" time="19.566" timestamp="2026-12-10T20:57:34.718">
+    <testcase name="DISABLED_F_028_F_029_GraphicalStateAndPixelArt" file="C:/Users/leona/Projekte/AD Framework/tests/REQ-11-20.cpp" line="449" status="run" result="completed" time="19.563" timestamp="2026-12-10T20:57:34.718" classname="GameEngineTest">
+      <properties>
+        <property name="requirements" value="REQ-F-028, REQ-F-029"/>
+        <property name="verification" value="SFML scenario with state assertions; manual pixel-art inspection"/>
+      </properties>
+    </testcase>
+  </testsuite>
+</testsuites>
