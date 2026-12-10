@@ -596,3 +596,42 @@ TEST_F(GameEngineTest, DISABLED_F_028_F_029_GraphicalStateAndPixelArt)
     ASSERT_EQ(engine.getGameState(), GameStates::Finished);
     ASSERT_TRUE(showState(sf::seconds(2.0f))) << "Visual inspection closed early";
 }
+
+TEST_F(GameEngineTest, F_033_InvalidActionsLeaveWorldUnchanged)
+{
+    RecordProperty("requirements", "REQ-F-033");
+    setCell(5, 3, CellState::GroundFlag2);
+    setCell(11, 7, CellState::GroundFlag1);
+    const Map mapBefore = engine.getMap();
+    agent1.action = static_cast<AgentAction>(-1);
+    agent2.action = static_cast<AgentAction>(255);
+
+    engine.update();
+
+    EXPECT_EQ(agent1.lastExecutedAction, AgentAction::Wait);
+    EXPECT_EQ(agent2.lastExecutedAction, AgentAction::Wait);
+    EXPECT_EQ(engine.getState().player1, (Position{4,3}));
+    EXPECT_EQ(engine.getState().player2, (Position{12,7}));
+    EXPECT_EQ(engine.getState().player1CarriedFlag, FlagId::None);
+    EXPECT_EQ(engine.getState().player2CarriedFlag, FlagId::None);
+    EXPECT_FALSE(engine.getState().flag1Delivered);
+    EXPECT_FALSE(engine.getState().flag2Delivered);
+    EXPECT_EQ(engine.getGameState(), GameStates::Running);
+    for (int y = 0; y < static_cast<int>(Map::height_); ++y)
+        for (int x = 0; x < static_cast<int>(Map::width_); ++x)
+            EXPECT_EQ(getCell(x, y), mapBefore.getCell(x, y));
+
+    agent1.action = AgentAction::MoveRight;
+    agent2.action = AgentAction::MoveLeft;
+    engine.update();
+
+    EXPECT_EQ(agent1.lastExecutedAction, AgentAction::MoveRight);
+    EXPECT_EQ(agent2.lastExecutedAction, AgentAction::MoveLeft);
+    EXPECT_EQ(engine.getState().player1, (Position{5,3}));
+    EXPECT_EQ(engine.getState().player2, (Position{11,7}));
+    EXPECT_EQ(engine.getGameState(), GameStates::Running);
+    ASSERT_TRUE(agent1.observation.getLastActionResult().has_value());
+    ASSERT_TRUE(agent2.observation.getLastActionResult().has_value());
+    EXPECT_FALSE(agent1.observation.getLastActionResult()->wasSuccessful());
+    EXPECT_FALSE(agent2.observation.getLastActionResult()->wasSuccessful());
+}

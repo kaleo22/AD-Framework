@@ -38,8 +38,8 @@ Leonard Kämpf · September 2026
 | `REQ-F-028` | The framework must be able to display the current game state graphically. | Must | Test |
 | `REQ-F-029` | The graphics should resemble simple pixel art. | Should | Inspection |
 | `REQ-F-030` | The framework must be able to run without a graphical user interface. | Must | Test |
-| `REQ-F-031` | Agents and the framework must communicate only through the defined agent interface. | Must | Review/Test |
-| `REQ-F-032` | An agent may influence the internal world state only through actions provided by the game engine. | Must | Review/Test |
+| `REQ-F-031` | Agents and the framework must communicate only through the defined agent interface. | Must | Review |
+| `REQ-F-032` | An agent may influence the internal world state only through actions provided by the game engine. | Must | Review |
 | `REQ-F-033` | The framework must handle erroneous or invalid agent actions without putting the game world into an undefined state. | Must | Test |
 | `REQ-F-034` | An agent may carry at most one flag at a time. | Must | Test |
 | `REQ-F-035` | Agents must use `Pick Up` to pick up a flag and `Place` to put it down. | Must | Test |
