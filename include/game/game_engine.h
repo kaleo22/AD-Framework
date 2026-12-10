@@ -9,6 +9,7 @@
 #include "agent/agent_interface.h"
 
 
+struct MazeLayout;
 class GameEngine
 {
 public:
@@ -21,6 +22,7 @@ public:
     void removeAgent(IAgent* agent);
 
     GameEngine();
+    void loadMaze(const MazeLayout& layout);
 
     void update();
 

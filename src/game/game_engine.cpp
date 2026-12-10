@@ -1,4 +1,5 @@
 #include "game/game_engine.h"
+#include "game/maze_generator.h"
 #include <iostream>
 namespace
 {
@@ -14,6 +15,18 @@ uint32_t flagToApi(FlagId flag, FlagId ownFlag)
 
 GameEngine::GameEngine()
 {
+    syncGameState();
+}
+
+void GameEngine::loadMaze(const MazeLayout& layout)
+{
+    flag1Target_ = layout.base2;
+    flag2Target_ = layout.base1;
+    map_ = layout.map;
+    agent1_ = GameAgent(1, layout.base1);
+    agent2_ = GameAgent(2, layout.base2);
+    state = GameState{};
+    state_ = GameStates::WaitingForPlayers;
     syncGameState();
 }
 
