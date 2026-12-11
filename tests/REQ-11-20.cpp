@@ -635,3 +635,56 @@ TEST_F(GameEngineTest, F_033_InvalidActionsLeaveWorldUnchanged)
     EXPECT_FALSE(agent1.observation.getLastActionResult()->wasSuccessful());
     EXPECT_FALSE(agent2.observation.getLastActionResult()->wasSuccessful());
 }
+
+TEST_F(GameEngineTest, F_034_F_035_F_036_OneFlagAndExplicitDelivery)
+{
+    RecordProperty("requirements", "REQ-F-034, REQ-F-035, REQ-F-036");
+    setCell(5, 3, CellState::GroundFlag2);
+    setCell(6, 3, CellState::GroundFlag1);
+    setCell(6, 4, CellState::Base);
+    ASSERT_TRUE(engine.setFlagTarget(FlagId::Team2, {6,4}));
+
+    agent1.action = AgentAction::MoveRight;
+    engine.update();
+    ASSERT_EQ(engine.getState().player1, (Position{5,3}));
+    ASSERT_EQ(engine.getState().player1CarriedFlag, FlagId::None);
+    ASSERT_EQ(getCell(5, 3), CellState::GroundFlag2);
+
+    agent1.action = AgentAction::TakeFlag;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::TakeFlag);
+    ASSERT_EQ(engine.getState().player1CarriedFlag, FlagId::Team2);
+    ASSERT_EQ(getCell(5, 3), CellState::Ground);
+
+    agent1.action = AgentAction::MoveRight;
+    engine.update();
+    ASSERT_EQ(engine.getState().player1, (Position{6,3}));
+    agent1.action = AgentAction::TakeFlag;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::Wait);
+    ASSERT_EQ(engine.getState().player1CarriedFlag, FlagId::Team2);
+    ASSERT_EQ(getCell(6, 3), CellState::GroundFlag1);
+
+    agent1.action = AgentAction::MoveDown;
+    engine.update();
+    ASSERT_EQ(engine.getState().player1, (Position{6,4}));
+    ASSERT_EQ(engine.getState().player1CarriedFlag, FlagId::Team2);
+    ASSERT_FALSE(engine.getState().flag2Delivered);
+    ASSERT_EQ(engine.getGameState(), GameStates::Running);
+    agent1.action = AgentAction::Wait;
+    engine.update();
+    ASSERT_EQ(engine.getState().player1CarriedFlag, FlagId::Team2);
+    ASSERT_EQ(getCell(6, 4), CellState::Base);
+    ASSERT_FALSE(engine.getState().flag2Delivered);
+    ASSERT_EQ(engine.getGameState(), GameStates::Running);
+
+    agent1.action = AgentAction::DropFlag;
+    engine.update();
+    ASSERT_EQ(agent1.lastExecutedAction, AgentAction::DropFlag);
+    ASSERT_EQ(engine.getState().player1CarriedFlag, FlagId::None);
+    ASSERT_EQ(getCell(6, 4), CellState::BaseFlag2);
+    ASSERT_EQ(getCell(6, 3), CellState::GroundFlag1);
+    ASSERT_TRUE(engine.getState().flag2Delivered);
+    ASSERT_FALSE(engine.getState().flag1Delivered);
+    ASSERT_EQ(engine.getGameState(), GameStates::Finished);
+}
