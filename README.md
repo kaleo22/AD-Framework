@@ -9,6 +9,30 @@
 
 This document records weekly development activities, technical decisions, problems, and upcoming tasks.
 
+## Week 50 (07.12. – 11.12.2026)
+
+### Activities
+
+- Added and passed GoogleTest cases in `tests/REQ-11-20.cpp` for REQ-F-025, REQ-F-027, REQ-F-033, and REQ-F-034 to REQ-F-036. They verify discrete agent movement, vision and protection radii, invalid actions resolving to `Wait` with failure feedback and valid movement in the next round, and flag handling (single-flag limit, explicit pickup and placement, and game completion on delivery).
+- Verified graphical state rendering for REQ-F-028 with a visual test displaying mirrored actions of both agents, and added `scripts/test_req_28_29.bat` to run it separately.
+- Implemented the first working version of the seeded procedural maze generator (`include/game/maze_generator.h`) as a header-only braided DFS generator with corner base and flag placement.
+- Added 8-directional shortest capture route distance and distance-gap calculations to evaluate generated maps.
+- Extended the engine and renderer with `GameEngine::loadMaze` and `SFMLRenderer::setTitle`, and added `--seed <number>` CLI support in `src/main.cpp` to load generated maps and show their capture distance metrics.
+- Merged `test-stage1` into `main` after verifying the build and seeded map execution.
+
+### Decisions
+
+- Disabled the graphical test for REQ-F-028 in the regular test script (`scripts/test_req_11_20.bat`) so automated runs stay separate from manual visual checks via `scripts/test_req_28_29.bat`.
+- Set the verification method for REQ-F-031 and REQ-F-032 in `REQUIREMENTS.md` to architecture review.
+- Built the initial maze generator as a header-only braided DFS baseline with capture route gap metrics before adding stricter fairness criteria.
+
+### Open Issues / Next Steps
+
+- Refine the maze generator with explicit fairness and asymmetry constraints based on the capture distance and cost metrics.
+- Add automated unit tests for the maze generator and seeded map loading.
+
+---
+
 ## Week 49 (30.11. – 04.12.2026)
 
 ### Activities
