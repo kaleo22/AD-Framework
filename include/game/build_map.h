@@ -7,8 +7,8 @@
 class Map
 {
 public:
-    static constexpr std::uint32_t width_ = 16;
-    static constexpr std::uint32_t height_ = 10;
+    static constexpr std::uint32_t width_ = 80;
+    static constexpr std::uint32_t height_ = 50;
     static constexpr std::uint32_t CELL_COUNT = width_ * height_;
 
     CellState getCell(int x, int y) const

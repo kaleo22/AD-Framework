@@ -1,4 +1,5 @@
 #include "renderer/sfml_renderer.h"
+#include <algorithm>
 
 namespace
 {
@@ -104,13 +105,15 @@ void SFMLRenderer::processEvents()
 
 void SFMLRenderer::render(const GameState& state, const Map& map)
 {
-    window.clear(sf::Color(25, 28, 35));
+    const sf::Vector2f windowSize(window.getSize());
+    if (windowSize.x == 0 || windowSize.y == 0)
+        return;
 
-    const float tileSize = 60.0f;
-    const float boardWidth = state.width * tileSize;
-    const float boardHeight = state.height * tileSize;
-    const float startX = (1280.0f - boardWidth) / 2.0f;
-    const float startY = (800.0f - boardHeight) / 2.0f;
+    constexpr float tileSize = 60.0f;
+    const sf::Vector2f boardSize{state.width * tileSize, state.height * tileSize};
+    const float unitsPerPixel = std::max(boardSize.x / windowSize.x, boardSize.y / windowSize.y);
+    window.setView(sf::View(boardSize * 0.5f, windowSize * unitsPerPixel));
+    window.clear(sf::Color(25, 28, 35));
 
     for (int y = 0; y < state.height; ++y)
     {
@@ -128,7 +131,7 @@ void SFMLRenderer::render(const GameState& state, const Map& map)
                 agentColor = player2Color;
             }
 
-            drawCell(window, {startX + x * tileSize, startY + y * tileSize}, tileSize, cell, agentColor);
+            drawCell(window, {x * tileSize, y * tileSize}, tileSize, cell, agentColor);
         }
     }
 
