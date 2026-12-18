@@ -9,6 +9,27 @@
 
 This document records weekly development activities, technical decisions, problems, and upcoming tasks.
 
+## Week 51 (14.12. – 18.12.2026)
+### Activities
+
+- Increased the map size from 16 × 10 to 80 × 50 cells. Updated the SFML renderer to keep the entire map centred and the tiles square when the window size changes.
+- Refined the research question for the asymmetric maze generator and drafted a cost function for Stage 2. The aim is to balance the two players’ routes while preserving layout variety and asymmetry.
+- On the 80 × 50 map for seed 42, the framework reports a shortest round trip of 154 moves for each player. The distance gap is zero for this seed.
+- 
+### Decisions
+
+- Keep each tile at 60 × 60 world units and scale the SFML view to fit the window.
+- For Stage 2, use the same eight movement directions as the engine. Let simulated annealing change one wall or floor cell at a time, protect bases and flags, and reject changes that disconnect the map.
+### Challenges and adjustments
+
+- The project plan averages 15 hours per week. I worked fewer hours this week. I also went down a rabbit hole exploring Monte Carlo rollouts for my own agent. I did not get as far as implementing Stage 2 or comparing the maps before and after optimisation.
+
+### Open Issues / Next Steps
+- Put the agent idea aside for now and test reproducible maze generation, map loading and connectivity with fixed seeds.
+- Implement the Stage 2 cost function and simulated annealing loop. Record the initial and final cost for each seed.
+
+--
+
 ## Week 50 (07.12. – 11.12.2026)
 
 ### Activities
